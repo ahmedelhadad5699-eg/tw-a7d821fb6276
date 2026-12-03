@@ -1,0 +1,46 @@
+<!doctype html><html lang=ar dir=rtl><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex"><title>المتجر</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Kufi Arabic','Cairo',Tahoma,Arial,sans-serif;background:#f6f4ef;color:#222}
+header{background:#10213f;color:#ffd23f;padding:14px 18px;font-size:21px;font-weight:700;display:flex;gap:12px;align-items:center}header nav{margin-right:auto;display:flex;gap:6px}
+header nav a{color:#fff;font-size:14px;text-decoration:none;padding:6px 12px;border-radius:99px;background:#ffffff1f}header nav a.on{background:#25d366;color:#04210f;font-weight:700}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;padding:14px;max-width:1000px;margin:0 auto;padding-bottom:110px}.p{background:#fff;border-radius:14px;padding:10px;box-shadow:0 2px 8px #0001}
+.p img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#e6e2d8}.pr{color:#0b7a3b;font-weight:700;margin:4px 0}.mut{color:#777;font-size:13px}
+button{background:#25d366;border:0;border-radius:9px;padding:10px;width:100%;font:inherit;font-weight:700;cursor:pointer}
+#cart{position:fixed;bottom:0;left:0;right:0;background:#10213f;color:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#cart input{flex:1;min-width:120px;padding:9px;border-radius:8px;border:0;font:inherit}#cart button{width:auto;padding:10px 16px}
+.lead{min-height:80vh;display:grid;place-items:center;background:linear-gradient(160deg,#0f1224,#1b2a4a);color:#fff}.lead .c{background:#ffffff14;border:1px solid #ffffff30;border-radius:20px;padding:24px;width:min(420px,92vw)}.lead h1{margin:0 0 6px;color:#ffd23f}
+.lead input[type=text],.lead input[type=tel]{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0;font:inherit}.lead label{font-size:13px;display:flex;gap:8px;align-items:flex-start;margin-top:8px}
+.ok{background:#e6f9ee;color:#0b5a2b;border-radius:12px;padding:14px;margin:14px;text-align:center}
+</style></head><body>
+<header><span id=biz>المتجر</span><nav><a href="#/" id=n1>المتجر</a><a href="#/lead" id=n2>تواصل معانا</a></nav></header>
+<div id=app></div>
+<div id=cart style="display:none"><span id=sum></span><input id=nm placeholder="اسمك"><input id=ph placeholder="موبايلك" inputmode=tel><button onclick=order()>اطلب</button></div>
+<script>const API='https://script.google.com/macros/s/AKfycbxmMGUaKOVDr8VFosrb5LyIxaL8u9uXrhjIdPEH4nm7PJufk1sdEL72ZUXWkLnrFrx4/exec';
+const $=(s,e=document)=>e.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(d,get){try{const r=get?await fetch(API+'?a='+get):await fetch(API,{method:'POST',body:JSON.stringify(d)});return await r.json()}catch(e){return{error:'مفيش اتصال بالسيرفر، جرّب تاني'}}}
+const FONT="'Noto Kufi Arabic','Cairo',Tahoma,Arial,sans-serif";
+function placeholder(name,price){const c=document.createElement('canvas');c.width=600;c.height=450;const x=c.getContext('2d');
+ const th=[['#10213f','#2a4a7f','#ffd23f'],['#083c28','#1e7850','#fff'],['#5a1e46','#e66e3c','#fff4d6'],['#ebdec4','#c8aa78','#32230f']][[...name].reduce((a,ch)=>a+ch.charCodeAt(0),0)%4];
+ const g=x.createLinearGradient(0,0,0,450);g.addColorStop(0,th[0]);g.addColorStop(1,th[1]);x.fillStyle=g;x.fillRect(0,0,600,450);
+ x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.arc(520,40,150,0,7);x.fill();x.fillStyle=th[2];x.textAlign='center';x.direction='rtl';x.font='bold 46px '+FONT;
+ wrap(x,name,520).forEach((l,i,a)=>x.fillText(l,300,190+(i-(a.length-1)/2)*62));if(price){x.font='28px '+FONT;x.fillStyle=th[2];x.fillText(Math.round(price)+' جنيه',300,360)}return c.toDataURL('image/jpeg',.8)}
+function wrap(x,t,maxw){const out=[];let cur='';for(const w of String(t).split(/\s+/)){const n=cur?cur+' '+w:w;if(cur&&x.measureText(n).width>maxw){out.push(cur);cur=w}else cur=n}out.push(cur);return out}
+function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#25d366;color:#04210f;padding:10px 18px;border-radius:99px;font-weight:700;z-index:99;font-family:'+FONT;document.body.appendChild(t)}t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500)}
+</script>
+<script>
+let P=[],C={},S={business:'',whatsapp:''};
+async function boot(){const s=await api(0,'settings');if(s.business){S=s;biz.textContent=s.business;document.title=s.business}P=await api(0,'products');if(!Array.isArray(P))P=[];route()}
+function route(){const lead=location.hash.startsWith('#/lead');n1.className=lead?'':'on';n2.className=lead?'on':'';cart.style.display=lead?'none':'flex';lead?renderLead():renderStore()}
+addEventListener('hashchange',route);
+function renderStore(){app.innerHTML='<div class=g>'+(P.length?P.map(p=>`<div class=p><img src="${esc(p.img)||placeholder(p.name,p.price)}" alt=""><b>${esc(p.name)}</b><div class=mut>${esc(p.desc)}</div><div class=pr>${p.price} ج</div><button onclick="add(${p.id})">أضف للسلة</button></div>`).join(''):'<p style="grid-column:1/-1;text-align:center" class=mut>المنتجات قريبا</p>')+'</div>';upd()}
+function add(i){C[i]=(C[i]||0)+1;upd();toast('اتضاف للسلة')}
+function upd(){let t=0,n=0;for(const i in C){const p=P.find(x=>x.id==i);if(p){t+=p.price*C[i];n+=C[i]}}sum.textContent=n?n+' منتج - '+t+' ج':'السلة فاضية'}
+async function order(){const items=Object.keys(C).map(i=>({id:+i,qty:C[i]}));if(!items.length)return alert('السلة فاضية');if(!nm.value.trim()||!ph.value.trim())return alert('اكتب اسمك وموبايلك');
+ const r=await api({a:'order',customer:nm.value,phone:ph.value,items});if(r.error)return alert(r.error);C={};upd();
+ if(r.wa&&r.wa!=='#'){location.href=r.wa}else app.innerHTML=`<div class=ok>تم استلام طلبك رقم #${r.id} بإجمالي ${Math.round(r.total)} ج. هنتواصل معاك.</div>`}
+function renderLead(){app.innerHTML=`<div class=lead><div class=c><h1>${esc(S.business||'')}</h1><p>${esc(S.welcome||'سيب بياناتك ونبعتلك التفاصيل على واتساب.')}</p><form onsubmit="return sendLead(event)"><input type=text id=ln placeholder="اسمك" required><input type=tel id=lp placeholder="رقم الموبايل" required>
+<label><input type=checkbox id=lo required> أوافق إن ${esc(S.business||'النشاط')} يتواصل معايا على واتساب بخصوص العرض ده. أقدر أوقف ده في أي وقت.</label><button style="margin-top:10px">ابعتلي التفاصيل</button></form><div id=ld></div></div></div>`}
+async function sendLead(e){e.preventDefault();const r=await api({a:'lead',name:ln.value,phone:lp.value,optin:lo.checked});if(r.error){ld.textContent=r.error;return false}
+ ld.innerHTML=r.wa&&r.wa!=='#'?'تم! <a style="color:#25d366" href="'+esc(r.wa)+'">كلمنا على واتساب دلوقتي</a>':'تم! هنتواصل معاك قريب.';return false}
+boot();
+</script></body></html>
