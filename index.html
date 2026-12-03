@@ -4,7 +4,7 @@
 header{background:#10213f;color:#ffd23f;padding:14px 18px;font-size:21px;font-weight:700;display:flex;gap:12px;align-items:center}header nav{margin-right:auto;display:flex;gap:6px}
 header nav a{color:#fff;font-size:14px;text-decoration:none;padding:6px 12px;border-radius:99px;background:#ffffff1f}header nav a.on{background:#25d366;color:#04210f;font-weight:700}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;padding:14px;max-width:1000px;margin:0 auto;padding-bottom:110px}.p{background:#fff;border-radius:14px;padding:10px;box-shadow:0 2px 8px #0001}
-.p img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#e6e2d8}.pr{color:#0b7a3b;font-weight:700;margin:4px 0}.mut{color:#777;font-size:13px}
+.p img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#e6e2d8}.pr{color:#0b7a3b;font-weight:700;margin:4px 0}.mut{color:#777;font-size:13px}.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 0;max-width:1000px;margin:0 auto}.chip{width:auto;white-space:nowrap;background:#fff;border:1px solid #ddd;padding:7px 14px;border-radius:99px;font-weight:600}.chip.on{background:#10213f;color:#ffd23f;border-color:#10213f}
 button{background:#25d366;border:0;border-radius:9px;padding:10px;width:100%;font:inherit;font-weight:700;cursor:pointer}
 #cart{position:fixed;bottom:0;left:0;right:0;background:#10213f;color:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#cart input{flex:1;min-width:120px;padding:9px;border-radius:8px;border:0;font:inherit}#cart button{width:auto;padding:10px 16px}
 .lead{min-height:80vh;display:grid;place-items:center;background:linear-gradient(160deg,#0f1224,#1b2a4a);color:#fff}.lead .c{background:#ffffff14;border:1px solid #ffffff30;border-radius:20px;padding:24px;width:min(420px,92vw)}.lead h1{margin:0 0 6px;color:#ffd23f}
@@ -28,11 +28,12 @@ function wrap(x,t,maxw){const out=[];let cur='';for(const w of String(t).split(/
 function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#25d366;color:#04210f;padding:10px 18px;border-radius:99px;font-weight:700;z-index:99;font-family:'+FONT;document.body.appendChild(t)}t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500)}
 </script>
 <script>
-let P=[],C={},S={business:'',whatsapp:''};
-async function boot(){const s=await api(0,'settings');if(s.business){S=s;biz.textContent=s.business;document.title=s.business}P=await api(0,'products');if(!Array.isArray(P))P=[];route()}
+let P=[],C={},CAT='',S={business:'',whatsapp:''};
+async function boot(){const s=await api(0,'settings');if(s.business){S=s;biz.textContent=s.business;document.title=s.business}P=await api(0,'products');if(!Array.isArray(P))P=[];P.forEach(x=>{const i=String(x.desc||'').indexOf('¦');x.cat=i>0?x.desc.slice(0,i):'';if(i>=0)x.desc=x.desc.slice(i+1)});route()}
 function route(){const lead=location.hash.startsWith('#/lead');n1.className=lead?'':'on';n2.className=lead?'on':'';cart.style.display=lead?'none':'flex';lead?renderLead():renderStore()}
 addEventListener('hashchange',route);
-function renderStore(){app.innerHTML='<div class=g>'+(P.length?P.map(p=>`<div class=p><img src="${esc(p.img)||placeholder(p.name,p.price)}" alt=""><b>${esc(p.name)}</b><div class=mut>${esc(p.desc)}</div><div class=pr>${p.price} ج</div><button onclick="add(${p.id})">أضف للسلة</button></div>`).join(''):'<p style="grid-column:1/-1;text-align:center" class=mut>المنتجات قريبا</p>')+'</div>';upd()}
+function renderStore(){const cats=[...new Set(P.map(x=>x.cat).filter(Boolean))];const list=CAT?P.filter(x=>x.cat==CAT):P;app.innerHTML=(cats.length?'<div class=chips><button class="chip'+(CAT?'':' on')+'" onclick="setCat(\'\')">الكل</button>'+cats.map(c=>'<button class="chip'+(CAT==c?' on':'')+'" onclick="setCat(this.dataset.c)" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>':'')+'<div class=g>'+(list.length?list.map(p=>`<div class=p><img src="${esc(p.img)||placeholder(p.name,p.price)}" alt=""><b>${esc(p.name)}</b><div class=mut>${esc(p.desc)}</div><div class=pr>${p.price} ج</div><button onclick="add(${p.id})">أضف للسلة</button></div>`).join(''):'<p style="grid-column:1/-1;text-align:center" class=mut>المنتجات قريبا</p>')+'</div>';upd()}
+function setCat(c){CAT=c;renderStore()}
 function add(i){C[i]=(C[i]||0)+1;upd();toast('اتضاف للسلة')}
 function upd(){let t=0,n=0;for(const i in C){const p=P.find(x=>x.id==i);if(p){t+=p.price*C[i];n+=C[i]}}sum.textContent=n?n+' منتج - '+t+' ج':'السلة فاضية'}
 async function order(){const items=Object.keys(C).map(i=>({id:+i,qty:C[i]}));if(!items.length)return alert('السلة فاضية');if(!nm.value.trim()||!ph.value.trim())return alert('اكتب اسمك وموبايلك');
