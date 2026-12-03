@@ -11,9 +11,9 @@ button{background:#25d366;border:0;border-radius:9px;padding:10px;width:100%;fon
 .lead input[type=text],.lead input[type=tel]{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0;font:inherit}.lead label{font-size:13px;display:flex;gap:8px;align-items:flex-start;margin-top:8px}
 .ok{background:#e6f9ee;color:#0b5a2b;border-radius:12px;padding:14px;margin:14px;text-align:center}
 </style></head><body>
-<header><span id=biz>المتجر</span><nav><a href="#/" id=n1>المتجر</a><a href="#/lead" id=n2>تواصل معانا</a></nav></header>
+<header><span id=biz>المتجر</span></header>
 <div id=app></div>
-<div id=cart style="display:none"><span id=sum></span><input id=nm placeholder="اسمك"><input id=ph placeholder="موبايلك" inputmode=tel><button onclick=order()>اطلب</button></div>
+<div id=cart style="display:none!important"><span id=sum></span><input id=nm placeholder="اسمك"><input id=ph placeholder="موبايلك" inputmode=tel><button onclick=order()>اطلب</button></div>
 <script>const API='https://script.google.com/macros/s/AKfycbxmMGUaKOVDr8VFosrb5LyIxaL8u9uXrhjIdPEH4nm7PJufk1sdEL72ZUXWkLnrFrx4/exec';
 const $=(s,e=document)=>e.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -29,8 +29,8 @@ function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id=
 </script>
 <script>
 let P=[],C={},CAT='',S={business:'',whatsapp:''};
-async function boot(){const s=await api(0,'settings');if(s.business){S=s;biz.textContent=s.business;document.title=s.business}P=await api(0,'products');if(!Array.isArray(P))P=[];P.forEach(x=>{const i=String(x.desc||'').indexOf('¦');x.cat=i>0?x.desc.slice(0,i):'';if(i>=0)x.desc=x.desc.slice(i+1)});route()}
-function route(){const lead=location.hash.startsWith('#/lead');n1.className=lead?'':'on';n2.className=lead?'on':'';cart.style.display=lead?'none':'flex';lead?renderLead():renderStore()}
+async function boot(){const s=await api(0,'settings');if(s.business){S=s;biz.textContent=s.business;document.title=s.business}P=[];if(0)P=await api(0,'products');if(!Array.isArray(P))P=[];P.forEach(x=>{const i=String(x.desc||'').indexOf('¦');x.cat=i>0?x.desc.slice(0,i):'';if(i>=0)x.desc=x.desc.slice(i+1)});route()}
+function route(){cart.style.display='none';renderLead()}
 addEventListener('hashchange',route);
 function renderStore(){const cats=[...new Set(P.map(x=>x.cat).filter(Boolean))];const list=CAT?P.filter(x=>x.cat==CAT):P;app.innerHTML=(cats.length?'<div class=chips><button class="chip'+(CAT?'':' on')+'" onclick="setCat(\'\')">الكل</button>'+cats.map(c=>'<button class="chip'+(CAT==c?' on':'')+'" onclick="setCat(this.dataset.c)" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>':'')+'<div class=g>'+(list.length?list.map(p=>`<div class=p><img src="${esc(p.img)||placeholder(p.name,p.price)}" alt=""><b>${esc(p.name)}</b><div class=mut>${esc(p.desc)}</div><div class=pr>${p.price} ج</div><button onclick="add(${p.id})">أضف للسلة</button></div>`).join(''):'<p style="grid-column:1/-1;text-align:center" class=mut>المنتجات قريبا</p>')+'</div>';upd()}
 function setCat(c){CAT=c;renderStore()}
